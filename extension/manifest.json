@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Input Scanner - Điền form Kobo",
+  "version": "1.1.0",
+  "description": "Đọc JSON đáp án từ clipboard và tự điền vào form KoboToolbox đang mở.",
+  "permissions": ["activeTab", "scripting", "clipboardRead"],
+  "action": { "default_title": "Điền form Kobo từ clipboard" },
+  "background": { "service_worker": "background.js" }
+}

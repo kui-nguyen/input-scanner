@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mock form Kobo</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 640px; margin: 20px auto; }
+  label { display: block; margin: 4px 0; }
+  input[type=text], textarea { width: 100%; }
+  #done { color: #090; font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>Mock form Kobo (mô phỏng)</h1>
+<p>Key các ô nhập giống schema.json thật (root: /aZuvNnzTKoKPWnZWHRbT2F/).</p>
+<form onsubmit="event.preventDefault(); document.getElementById('done').textContent='Đã submit (giả). Giá trị: ' + JSON.stringify(Object.fromEntries(new FormData(this).entries())); return false;">
+  <label>Họ tên: <input type="text" name="/aZuvNnzTKoKPWnZWHRbT2F/H_v_t_n_h_c_sinh" data-name="/aZuvNnzTKoKPWnZWHRbT2F/H_v_t_n_h_c_sinh"></label>
+  <label>Trường:
+    <select name="/aZuvNnzTKoKPWnZWHRbT2F/Tr_ng" data-name="/aZuvNnzTKoKPWnZWHRbT2F/Tr_ng">
+      <option value="">-- chọn --</option>
+      <option value="th__i__n_1a">TH Đại Ân 1A</option>
+      <option value="th__i__n_1a_1">TH Đại Ân 1B</option>
+      <option value="th_an_th_nh_nam">TH An Thạnh Nam</option>
+    </select>
+  </label>
+  <label>Giới tính:
+    <label><input type="radio" name="/aZuvNnzTKoKPWnZWHRbT2F/Gi_i_t_nh" value="nam" data-name="/aZuvNnzTKoKPWnZWHRbT2F/Gi_i_t_nh"> Nam</label>
+    <label><input type="radio" name="/aZuvNnzTKoKPWnZWHRbT2F/Gi_i_t_nh" value="n" data-name="/aZuvNnzTKoKPWnZWHRbT2F/Gi_i_t_nh"> Nữ</label>
+  </label>
+  <label>Ý kiến: <textarea name="/aZuvNnzTKoKPWnZWHRbT2F/Y_kien" data-name="/aZuvNnzTKoKPWnZWHRbT2F/Y_kien"></textarea></label>
+  <button type="submit">Submit (giả)</button>
+</form>
+<div id="done"></div>
+</body>
+</html>

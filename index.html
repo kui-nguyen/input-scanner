@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>Input Scanner</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #111827; color: #e5e7eb; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p.sub { margin: 0 0 14px; color: #9ca3af; }
+  textarea { width: 100%; height: 150px; background: #1f2937; color: inherit; border: 1px solid #374151; border-radius: 8px; padding: 10px; font: 13px monospace; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  button, .btn { background: #2563eb; color: #fff; border: 0; border-radius: 8px; padding: 10px 14px; font: inherit; cursor: pointer; }
+  button.alt, .btn.alt { background: #374151; }
+  input[type=file] { display: none; }
+  details { background: #1f2937; border-radius: 8px; padding: 10px 12px; margin: 12px 0; }
+  summary { cursor: pointer; }
+  a.bm { display: inline-block; margin-top: 8px; background: #059669; color: #fff; padding: 8px 12px; border-radius: 8px; text-decoration: none; }
+  .card { background: #1f2937; border-radius: 8px; padding: 10px 12px; margin: 8px 0; border-left: 4px solid #10b981; word-break: break-word; }
+  .card.warn { border-left-color: #ef4444; }
+  .tag { display: inline-block; background: #374151; border-radius: 4px; padding: 0 6px; font-size: 12px; margin-right: 4px; }
+  .w { color: #fca5a5; font-size: 13px; }
+  .meta { color: #9ca3af; font-size: 12px; font-family: monospace; }
+  #summary { margin: 12px 0 4px; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Input Scanner</h1>
+  <p class="sub">Quét ô input / form: liệt kê field, phát hiện lỗi thiếu label, password thiếu autocomplete...</p>
+
+  <p><a href="scan.html" style="color:#6ee7b7">→ Quét phiếu học sinh bằng camera (điền form Kobo)</a></p>
+  <textarea id="src" placeholder="Dán mã HTML của trang (hoặc form) vào đây..."></textarea>
+  <div class="row">
+    <button id="scan">Quét</button>
+    <label class="btn alt">Tải file HTML<input type="file" id="file" accept=".html,.htm,text/html"></label>
+    <button class="alt" id="sample">Mẫu thử</button>
+  </div>
+
+  <details>
+    <summary>Quét trực tiếp trang đang mở (điện thoại / máy tính)</summary>
+    <p>Kéo nút dưới vào thanh bookmark (trên điện thoại: thêm bookmark rồi sửa URL thành đoạn mã được sao chép). Mở trang cần quét, bấm bookmark: các input sẽ được tô viền và hiện bảng kết quả.</p>
+    <a class="bm" id="bm" href="#">Input Scanner</a>
+    <div class="row"><button class="alt" id="copybm">Sao chép mã bookmarklet</button></div>
+  </details>
+
+  <div id="summary"></div>
+  <div class="row" id="export" hidden>
+    <button class="alt" id="json">Sao chép JSON</button>
+    <button class="alt" id="csv">Sao chép CSV</button>
+  </div>
+  <div id="out"></div>
+</main>
+<script src="scanner.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

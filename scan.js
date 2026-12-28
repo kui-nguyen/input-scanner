@@ -2,11 +2,13 @@
   var CFG = {
     formUrl: 'https://ee-eu.kobotoolbox.org/x/XEoPvH71',
     root: '/aZuvNnzTKoKPWnZWHRbT2F/',
-    defaultModel: { gemini: 'gemini-3.8-flash', claude: 'claude-sonnet-5-6' }
+    defaultModel: { gemini: 'gemini-3.8-flash', claude: 'nghi/claude-sonnet-5.6' },
+    defaultBase: 'https://api.anthropic.com'
   };
   function provider() { return LS.getItem('is_provider') || 'gemini'; }
   function keyName() { return provider() === 'gemini' ? 'is_key_gemini' : 'is_key'; }
   function modelName() { return provider() === 'gemini' ? 'is_model_gemini' : 'is_model'; }
+  function baseUrl() { return (LS.getItem('is_base') || CFG.defaultBase).replace(/\/+$/, ''); }
   var $ = function (id) { return document.getElementById(id); };
   var LS = window.localStorage;
 
@@ -305,7 +307,7 @@
         { type: 'text', text: promptFor(list) }
       ] }]
     };
-    r = await fetch('https://api.anthropic.com/v1/messages', {
+    r = await fetch(baseUrl() + '/v1/messages', {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
@@ -410,6 +412,7 @@
   function fillSettings() {
     $('prov').value = provider();
     $('key').value = LS.getItem(keyName()) || '';
+    $('base').value = LS.getItem('is_base') || '';
     $('model').value = LS.getItem(modelName()) || CFG.defaultModel[provider()];
   }
   $('prov').onchange = function () { LS.setItem('is_provider', $('prov').value); fillSettings(); };
@@ -421,6 +424,7 @@
   $('dlgOk').onclick = function () {
     LS.setItem('is_provider', $('prov').value);
     LS.setItem(keyName(), $('key').value.trim());
+    LS.setItem('is_base', $('base').value.trim());
     LS.setItem(modelName(), $('model').value.trim() || CFG.defaultModel[provider()]);
     LS.setItem('is_auto', $('autoAdv').checked ? '1' : '0');
     $('dlg').close();

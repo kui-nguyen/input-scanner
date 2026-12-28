@@ -55,12 +55,11 @@
       <video id="video" playsinline muted class="hidden"></video>
       <img id="still" class="hidden" alt="">
     </div>
-    <div class="row">
-      <button class="alt" id="btnCam">Bật camera</button>
-      <button class="alt" id="btnRot">Xoay ↻</button>
+    <div class="row" id="rowButtons">
+      <button class="big" id="btnSnap" style="flex:2">📷 Chụp & đọc</button>
       <label class="alt" style="background:var(--line);border-radius:10px;padding:11px 14px;flex:1;min-width:110px;text-align:center;cursor:pointer">Chọn ảnh<input type="file" id="file" accept="image/*" hidden></label>
     </div>
-    <div class="row">
+    <div class="row hidden" id="rowRead">
       <button id="btnReadOne">Đọc câu này</button>
       <button id="btnReadAll" class="alt">Đọc cả ảnh</button>
     </div>

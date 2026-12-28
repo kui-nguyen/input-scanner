@@ -162,27 +162,33 @@
   };
 
   // ---------- camera ----------
-  $('btnCam').onclick = function () {
-    if (stream) { stopCam(); return; }
+  function startCam() {
     navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false })
       .then(function (s) {
         stream = s;
         var v = $('video');
         v.srcObject = s; v.classList.remove('hidden'); $('still').classList.add('hidden');
         v.play();
-        $('btnCam').textContent = 'Tắt camera';
+        $('btnSnap').textContent = '📸 Chụp & đọc';
       }).catch(function (e) { status('Không mở được camera: ' + e.message + ' (cần HTTPS hoặc localhost)', true); });
-  };
+  }
   function stopCam() {
     if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
-    stream = null; $('video').classList.add('hidden'); $('btnCam').textContent = 'Bật camera';
+    stream = null; $('video').classList.add('hidden');
   }
-  $('btnRot').onclick = function () { rot = (rot + 90) % 360; status('Xoay khi chụp: ' + rot + '°'); if (imageData) showStill(); };
+
+  // Nút chính: chưa có camera -> bật; có camera -> chụp + tự đọc cả ảnh
+  $('btnSnap').onclick = function () {
+    if (!stream) { startCam(); return; }
+    if (!snap()) return;
+    stopCam();
+    readAll();
+  };
 
   $('file').onchange = function (e) {
     var f = e.target.files[0]; if (!f) return;
     var img = new Image();
-    img.onload = function () { drawToData(img, img.naturalWidth, img.naturalHeight); };
+    img.onload = function () { drawToData(img, img.naturalWidth, img.naturalHeight); updateReadRow(); readAll(); };
     img.src = URL.createObjectURL(f);
     e.target.value = '';
   };
@@ -352,10 +358,18 @@
     return n;
   }
 
+  function friendlyError(e) {
+    var msg = e && e.message || String(e);
+    if (/x-api-key|authentication/i.test(msg)) return 'API key không đúng — bấm ⚙ để nhập lại key.';
+    if (/quota/i.test(msg)) return 'Hết token — cần nạp thêm cho key AI.';
+    if (/network|fetch|failed/i.test(msg)) return 'Lỗi mạng — kiểm tra internet rồi thử lại.';
+    return msg;
+  }
+
   async function readOne() {
     var q = Q[cur];
     status('Đang đọc câu ' + (cur + 1) + '...');
-    $('btnReadOne').disabled = $('btnReadAll').disabled = true;
+    $('btnSnap').disabled = true;
     try {
       var res = await ask([q]);
       var n = apply([q], res);
@@ -363,24 +377,34 @@
       status(n ? 'Đã điền. Kiểm tra rồi bấm Tiếp.' : (res[0] && res[0].note ? res[0].note : 'Không thấy đáp án cho câu này trong ảnh.'), !n);
       renderQ();
       if (a && a.conf === 'high' && !a.note && $('autoAdv').checked) setTimeout(function () { go(cur + 1); }, 600);
-    } catch (e) { status(e.message, true); }
-    $('btnReadOne').disabled = $('btnReadAll').disabled = false;
+    } catch (e) { status(friendlyError(e), true); }
+    $('btnSnap').disabled = false;
   }
 
   async function readAll() {
     var list = Q.slice(cur, cur + 12);
     status('Đang đọc ' + list.length + ' câu tiếp theo...');
-    $('btnReadOne').disabled = $('btnReadAll').disabled = true;
+    $('btnSnap').disabled = true;
     try {
       var res = await ask(list);
       var n = apply(list, res);
-      status('Đã điền ' + n + ' câu. Xem lại trong Danh sách.');
+      // nhảy tới câu chưa có đáp án tiếp theo
+      var next = -1;
+      for (var i = cur + 1; i < Q.length; i++) { if (!ans[Q[i].k] || !ans[Q[i].k].values.length) { next = i; break; } }
+      status(n ? 'Đã điền ' + n + ' câu. Kiểm tra rồi bấm Tiếp.' : 'Không thấy câu nào trong ảnh.');
+      cur = next > -1 ? next : cur;
       renderQ();
-    } catch (e) { status(e.message, true); }
-    $('btnReadOne').disabled = $('btnReadAll').disabled = false;
+    } catch (e) { status(friendlyError(e), true); }
+    $('btnSnap').disabled = false;
   }
   $('btnReadOne').onclick = readOne;
   $('btnReadAll').onclick = readAll;
+  // rowRead chỉ hiện khi đã có ảnh (chọn ảnh từ máy)
+  function updateReadRow() {
+    var has = !!srcImg;
+    $('rowRead').classList.toggle('hidden', !has);
+    $('btnSnap').classList.toggle('hidden', has);
+  }
 
   // ---------- cài đặt ----------
   function fillSettings() {

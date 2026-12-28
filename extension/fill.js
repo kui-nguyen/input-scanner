@@ -17,12 +17,30 @@
   }
 
   // Tìm ô nhập của một key trong form Kobo/Enketo.
-  // Enketo đặt data-name="/root/<key>" trên input/select/label.
-  function elementsFor(root, key) {
-    var full = (root.replace(/\/$/, '') + '/' + key.replace(/^\//, ''));
-    var sel = '[data-name="' + full + '"], [name="' + full + '"], [data-name$="/' + key + '"]';
-    var els = Array.prototype.slice.call(document.querySelectorAll(sel));
-    return els.filter(function (e) { return !e.closest('.or-appearance-branch,.disabled'); });
+  // Enketo thường đặt name/data-name="/root/<key>" trên chính ô nhập,
+  // nhưng một số loại câu đặt trên phần tử bọc (label/question): tìm cả trong đó.
+  function elementsFor(key) {
+    var key2 = key.replace(/^\//, '');
+    var sel = [
+      '[data-name="' + key2 + '"]', '[data-name$="/' + key2 + '"]',
+      '[name="' + key2 + '"]', '[name$="/' + key2 + '"]',
+      '[data-contains-ref-target="' + key2 + '"]',
+      '[data-contains-ref-target$="/' + key2 + '"]'
+    ].join(', ');
+    var out = [], seen = {};
+    Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) {
+      if (el.closest('.disabled')) return;
+      var tag = el.tagName.toLowerCase();
+      if (tag === 'input' || tag === 'select' || tag === 'textarea') {
+        if (!seen[el.name + el.value]) { seen[el.name + el.value] = 1; out.push(el); }
+        return;
+      }
+      Array.prototype.forEach.call(el.querySelectorAll('input,select,textarea'), function (c) {
+        if (c.getAttribute('type') === 'hidden') return;
+        if (!seen[c.name + c.value]) { seen[c.name + c.value] = 1; out.push(c); }
+      });
+    });
+    return out;
   }
 
   function setValue(el, value) {
@@ -43,7 +61,7 @@
   }
 
   function fillOne(key, values) {
-    var els = elementsFor('', key);
+    var els = elementsFor(key);
     var filled = 0, notes = [];
     els.forEach(function (el) {
       var tag = el.tagName.toLowerCase();
